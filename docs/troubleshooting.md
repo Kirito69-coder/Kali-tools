@@ -70,9 +70,9 @@ Conformément à sa politique de sécurité, KaliTools refuse toute action mutan
   ```
 * Si la commande signale une incohérence (comme `état incohérent ou exécutable introuvable`), vous devez synchroniser l'état en supprimant l'outil géré ou en le réinstallant proprement via KaliTools :
   ```bash
-  # Pour supprimer l'enregistrement incohérent de l'état :
-  ./bin/kalitools remove <outil>
-  
-  # Pour réinstaller proprement l'outil :
-  ./bin/kalitools install <outil>
+   # Pour supprimer l'enregistrement incohérent de l'état :
+   ./bin/kalitools remove nmap
+   
+   # Pour réinstaller proprement l'outil :
+   ./bin/kalitools install nmap
   ```
