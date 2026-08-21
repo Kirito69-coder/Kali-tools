@@ -1,0 +1,9 @@
+# Exclude archives and backup directory
+archive/
+
+# Temporary and OS-specific files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.tmp
