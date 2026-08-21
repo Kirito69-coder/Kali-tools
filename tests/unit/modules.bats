@@ -49,17 +49,17 @@ teardown() {
 }
 
 @test "lock: acquisition et libération de verrou" {
-  run lock_acquire
-  [ "$status" -eq 0 ]
+  lock_acquire
   [ -f "$KALITOOLS_LOCK_FILE" ]
   
-  # Double locking should fail
-  run lock_acquire
+  set +e
+  bash -c "KALITOOLS_LOCK_FILE='$KALITOOLS_LOCK_FILE'; source '$ROOT/lib/core.sh'; source '$ROOT/lib/lock.sh'; lock_acquire"
+  status=$?
+  set -e
   [ "$status" -eq 8 ]
   
-  run lock_release
-  [ "$status" -eq 0 ]
-  [ ! -f "$KALITOOLS_LOCK_FILE" ]
+  lock_release
+  [ ! -e "$KALITOOLS_LOCK_FILE" ]
 }
 
 @test "state: écriture et lecture de l'état" {
@@ -83,24 +83,13 @@ teardown() {
 }
 
 @test "security: détection de dépôts Kali bloque les écritures" {
-  # Mock apt_sources_summary to return a kali repository
+  fake_source="$BATS_SUITE_TMPDIR/kali.list"
+  printf '%s\n' 'deb http://http.kali.org/kali kali-rolling main' > "$fake_source"
+
   apt_sources_summary() {
-    printf '/etc/apt/sources.list.d/kali.list\n'
+    printf '%s\n' "$fake_source"
   }
-  
-  # Create a fake kali.list with kali.org in it
-  mkdir -p "$BATS_SUITE_TMPDIR/etc/apt/sources.list.d"
-  local fake_source="$BATS_SUITE_TMPDIR/kali.list"
-  printf 'deb http://http.kali.org/kali kali-rolling main\n' > "$fake_source"
-  
-  # Override security_scan_sources to look at our fake file
-  security_scan_sources() {
-    if grep -Eiq '(^|[[:space:]/])kali\\.org([/:[:space:]]|$)' "$fake_source" 2>/dev/null; then
-        return 1
-    fi
-    return 0
-  }
-  
+
   run security_check_install
   [ "$status" -eq 9 ]
 }

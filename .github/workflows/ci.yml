@@ -6,7 +6,7 @@ on:
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       
@@ -19,7 +19,7 @@ jobs:
         run: bash -n bin/kalitools lib/*.sh install.sh
 
       - name: Formatting
-        run: shfmt -d bin/kalitools lib/*.sh install.sh tests/unit/*.bats
+        run: shfmt -d bin/kalitools lib/*.sh install.sh tests/unit/*.bats tests/integration/*.bats
 
       - name: ShellCheck
         run: shellcheck -x -S error bin/kalitools lib/*.sh install.sh
@@ -31,15 +31,8 @@ jobs:
           KALITOOLS_LOG_DIR: ${{ runner.temp }}/kalitools-logs
           KALITOOLS_LOCK_FILE: ${{ runner.temp }}/kalitools.lock
 
-      - name: Tests d’intégration en lecture seule
-        run: bats tests/integration/cli-readonly.bats
-        env:
-          KALITOOLS_STATE_DIR: ${{ runner.temp }}/kalitools-state
-          KALITOOLS_LOG_DIR: ${{ runner.temp }}/kalitools-logs
-          KALITOOLS_LOCK_FILE: ${{ runner.temp }}/kalitools.lock
-
-      - name: Tests d’intégration avec mocks APT
-        run: bats tests/integration/apt-mock.bats
+      - name: Tests d’intégration
+        run: bats tests/integration/*.bats
         env:
           KALITOOLS_STATE_DIR: ${{ runner.temp }}/kalitools-state
           KALITOOLS_LOG_DIR: ${{ runner.temp }}/kalitools-logs

@@ -20,8 +20,8 @@ Il utilise exclusivement les **paquets natifs** déjà fournis par les dépôts 
 Pour essayer l'orchestrateur localement sans l'installer sur le système :
 
 ```bash
-git clone https://github.com/votre-compte/kalitools.git
-cd kalitools
+git clone https://github.com/Kirito69-coder/Kali-tools.git
+cd Kali-tools
 ./install.sh check
 ```
 

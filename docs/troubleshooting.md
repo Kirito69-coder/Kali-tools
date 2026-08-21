@@ -63,9 +63,16 @@ Conformément à sa politique de sécurité, KaliTools refuse toute action mutan
 **Symptôme :** Un paquet a été supprimé manuellement via `apt-get remove` mais KaliTools le liste toujours comme `installed` lors du `status`.
 
 ### Résolution sécurisée
-* **Ne modifiez pas et ne supprimez pas directement le fichier d'état `/var/lib/kalitools/installations`.**
-* Lancez simplement la commande de vérification intégrée :
+* **Ne modifiez pas et ne supprimez pas directement le fichier d'état `/var/lib/kalitools/installations` ou son équivalent temporaire.**
+* Lancez la commande de vérification intégrée pour identifier précisément l'incohérence :
   ```bash
   ./bin/kalitools verify
   ```
-  Cette commande va automatiquement interroger l'état réel d'APT, détecter l'absence de l'exécutable/paquet, et corriger la base de données interne de manière propre et cohérente.
+* Si la commande signale une incohérence (comme `état incohérent ou exécutable introuvable`), vous devez synchroniser l'état en supprimant l'outil géré ou en le réinstallant proprement via KaliTools :
+  ```bash
+  # Pour supprimer l'enregistrement incohérent de l'état :
+  ./bin/kalitools remove <outil>
+  
+  # Pour réinstaller proprement l'outil :
+  ./bin/kalitools install <outil>
+  ```

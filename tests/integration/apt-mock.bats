@@ -52,6 +52,10 @@ EOF
   # Write fake dpkg
   cat <<'EOF' > "$MOCK_BIN/dpkg"
 #!/usr/bin/env bash
+if [[ "$1" == "--print-architecture" ]]; then
+  printf 'amd64\n'
+  exit 0
+fi
 exit 0
 EOF
   chmod +x "$MOCK_BIN/dpkg"

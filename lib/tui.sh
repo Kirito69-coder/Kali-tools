@@ -5,7 +5,7 @@
 
 cmd_tui() {
     # Check if run within an interactive terminal
-    if [[ ! -t 0 ]]; then
+    if [[ ! -t 0 || ! -t 1 ]]; then
         printf "[ERROR] Un terminal interactif est requis pour lancer la TUI.\n" >&2
         return "$EXIT_ARGUMENT"
     fi
