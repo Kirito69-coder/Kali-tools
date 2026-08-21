@@ -32,7 +32,7 @@ source "$ROOT_DIR/lib/rollback.sh"
 source "$ROOT_DIR/lib/tui.sh"
 
 usage() {
-    cat <<'EOF'
+	cat <<'EOF'
 KaliTools Cross-Distro 1.0.0
 Orchestrateur sûr d’outils de cybersécurité via les paquets natifs Debian/Ubuntu/Mint.
 
@@ -59,159 +59,202 @@ EOF
 }
 
 init_runtime() {
-    logger_init || true
-    state_init || return "$EXIT_GENERAL"
+	logger_init || true
+	state_init || return "$EXIT_GENERAL"
 }
 
 require_readonly_runtime() {
-    check_all_readonly || return $?
-    init_runtime || return $?
+	check_all_readonly || return $?
+	init_runtime || return $?
 }
 
 with_mutating_lock() {
-    require_readonly_runtime || return $?
-    security_check_install || return $?
-    lock_acquire || return $?
-    "$@"
-    local result=$?
-    lock_release
-    return "$result"
+	require_readonly_runtime || return $?
+	security_check_install || return $?
+	lock_acquire || return $?
+	"$@"
+	local result=$?
+	lock_release
+	return "$result"
 }
 
 cmd_check() {
-    require_readonly_runtime || return $?
-    printf 'KaliTools Cross-Distro %s\n\n' "$KALITOOLS_VERSION"
-    print_kv 'Système' "$(os_label)"
-    print_kv 'Identifiant OS' "$OS_ID"
-    print_kv 'Architecture' "$ARCH"
-    print_kv 'APT' "$(apt-get --version 2>/dev/null | head -n 1)"
-    print_kv 'Sources APT' "$(apt_sources_summary | paste -sd ', ' -)"
-    if [[ "$(network_status)" == available ]]; then
-        print_kv 'Réseau' 'disponible'
-    else
-        print_kv 'Réseau' 'indisponible (le mode --check reste disponible hors ligne)'
-    fi
-    if security_scan_sources; then
-        print_kv 'Politique dépôts Kali' 'aucun dépôt Kali détecté'
-    else
-        print_kv 'Politique dépôts Kali' 'attention : dépôt Kali détecté'
-    fi
+	require_readonly_runtime || return $?
+	printf 'KaliTools Cross-Distro %s\n\n' "$KALITOOLS_VERSION"
+	print_kv 'Système' "$(os_label)"
+	print_kv 'Identifiant OS' "$OS_ID"
+	print_kv 'Architecture' "$ARCH"
+	print_kv 'APT' "$(apt-get --version 2>/dev/null | head -n 1)"
+	print_kv 'Sources APT' "$(apt_sources_summary | paste -sd ', ' -)"
+	if [[ "$(network_status)" == available ]]; then
+		print_kv 'Réseau' 'disponible'
+	else
+		print_kv 'Réseau' 'indisponible (le mode --check reste disponible hors ligne)'
+	fi
+	if security_scan_sources; then
+		print_kv 'Politique dépôts Kali' 'aucun dépôt Kali détecté'
+	else
+		print_kv 'Politique dépôts Kali' 'attention : dépôt Kali détecté'
+	fi
 }
 
 cmd_list() {
-    local category="$1"
-    require_readonly_runtime || return $?
-    printf '%-14s %-16s %-14s %-10s %s\n' 'ID' 'Nom' 'Catégorie' 'Méthode' 'Paquet'
-    printf '%-14s %-16s %-14s %-10s %s\n' '--------------' '----------------' '--------------' '----------' '----------------'
-    while IFS='|' read -r id name cat description package architectures method risk root service kernel supported executable; do
-        printf '%-14s %-16s %-14s %-10s %s\n' "$id" "$name" "$cat" "$method" "$package"
-    done < <(registry_list "$category")
+	local category="$1"
+	require_readonly_runtime || return $?
+	printf '%-14s %-16s %-14s %-10s %s\n' 'ID' 'Nom' 'Catégorie' 'Méthode' 'Paquet'
+	printf '%-14s %-16s %-14s %-10s %s\n' '--------------' '----------------' '--------------' '----------' '----------------'
+	while IFS='|' read -r id name cat description package architectures method risk root service kernel supported executable; do
+		printf '%-14s %-16s %-14s %-10s %s\n' "$id" "$name" "$cat" "$method" "$package"
+	done < <(registry_list "$category")
 }
 
 cmd_status() {
-    require_readonly_runtime || return $?
-    printf '%-12s %-14s %-18s %-12s %s\n' 'Outil' 'Paquet' 'Version' 'Propriété' 'Source'
-    printf '%-12s %-14s %-18s %-12s %s\n' '------------' '--------------' '------------------' '------------' '----------------'
-    local found=false
-    while IFS='|' read -r tool_id package version source method timestamp status ownership executable; do
-        [[ -n "$tool_id" ]] || continue
-        found=true
-        printf '%-12s %-14s %-18s %-12s %s\n' "$tool_id" "$package" "$(apt_package_version "$package")" "$ownership" "$source"
-    done < <(state_all)
-    [[ "$found" == true ]] || printf 'Aucun outil suivi par KaliTools.\n'
+	require_readonly_runtime || return $?
+	printf '%-12s %-14s %-18s %-12s %s\n' 'Outil' 'Paquet' 'Version' 'Propriété' 'Source'
+	printf '%-12s %-14s %-18s %-12s %s\n' '------------' '--------------' '------------------' '------------' '----------------'
+	local found=false
+	while IFS='|' read -r tool_id package version source method timestamp status ownership executable; do
+		[[ -n "$tool_id" ]] || continue
+		found=true
+		printf '%-12s %-14s %-18s %-12s %s\n' "$tool_id" "$package" "$(apt_package_version "$package")" "$ownership" "$source"
+	done < <(state_all)
+	[[ "$found" == true ]] || printf 'Aucun outil suivi par KaliTools.\n'
 }
 
 cmd_verify() {
-    require_readonly_runtime || return $?
-    verify_state
+	require_readonly_runtime || return $?
+	verify_state
 }
 
 cmd_update_tool() {
-    local tool_id="$1" record package
-    record="$(registry_find "$tool_id" 2>/dev/null || true)"
-    [[ -n "$record" ]] || { printf '[ERROR] Outil inconnu : %s\n' "$tool_id" >&2; return "$EXIT_UNSUPPORTED"; }
-    package="$(registry_field "$record" 5)"
-    apt_is_installed "$package" || { printf '[ERROR] Le paquet %s n’est pas installé.\n' "$package" >&2; return "$EXIT_UNSUPPORTED"; }
-    if [[ "$KALITOOLS_DRY_RUN" == true ]]; then
-        printf '[DRY-RUN] Mise à jour contrôlée de %s (%s).\n' "$tool_id" "$package"
-        apt_simulate_install "$package"
-        return $?
-    fi
-    check_privileges || return $?
-    apt_upgrade_package "$package" || return $?
-    if [[ -n "$(state_get "$tool_id")" ]]; then
-        local ownership
-        ownership="$(state_get "$tool_id" | awk -F'|' '{print $8}')"
-        state_record_install "$tool_id" "$package" "$(apt_package_version "$package")" "$(apt_package_source "$package")" 'NATIVE' "$(registry_field "$record" 13)" "$ownership"
-    fi
-    printf '[OK] %s est à jour selon les dépôts natifs.\n' "$tool_id"
+	local tool_id="$1" record package
+	record="$(registry_find "$tool_id" 2>/dev/null || true)"
+	[[ -n "$record" ]] || {
+		printf '[ERROR] Outil inconnu : %s\n' "$tool_id" >&2
+		return "$EXIT_UNSUPPORTED"
+	}
+	package="$(registry_field "$record" 5)"
+	apt_is_installed "$package" || {
+		printf '[ERROR] Le paquet %s n’est pas installé.\n' "$package" >&2
+		return "$EXIT_UNSUPPORTED"
+	}
+	if [[ "$KALITOOLS_DRY_RUN" == true ]]; then
+		printf '[DRY-RUN] Mise à jour contrôlée de %s (%s).\n' "$tool_id" "$package"
+		apt_simulate_install "$package"
+		return $?
+	fi
+	check_privileges || return $?
+	apt_upgrade_package "$package" || return $?
+	if [[ -n "$(state_get "$tool_id")" ]]; then
+		local ownership
+		ownership="$(state_get "$tool_id" | awk -F'|' '{print $8}')"
+		state_record_install "$tool_id" "$package" "$(apt_package_version "$package")" "$(apt_package_source "$package")" 'NATIVE' "$(registry_field "$record" 13)" "$ownership"
+	fi
+	printf '[OK] %s est à jour selon les dépôts natifs.\n' "$tool_id"
 }
 
 cmd_update_tools() {
-    if [[ "$KALITOOLS_DRY_RUN" != true ]]; then check_privileges || return $?; fi
-    local package
-    local updated=0
-    while IFS= read -r package; do
-        [[ -n "$package" ]] || continue
-        if [[ "$KALITOOLS_DRY_RUN" == true ]]; then
-            printf '[DRY-RUN] Mise à jour : %s\n' "$package"
-        elif apt_upgrade_package "$package"; then
-            ((updated += 1))
-        else
-            printf '[ERROR] Échec de mise à jour : %s\n' "$package" >&2
-        fi
-    done < <(state_owned_packages)
-    printf '%s outil(s) traité(s).\n' "$updated"
+	if [[ "$KALITOOLS_DRY_RUN" != true ]]; then check_privileges || return $?; fi
+	local package
+	local updated=0
+	while IFS= read -r package; do
+		[[ -n "$package" ]] || continue
+		if [[ "$KALITOOLS_DRY_RUN" == true ]]; then
+			printf '[DRY-RUN] Mise à jour : %s\n' "$package"
+		elif apt_upgrade_package "$package"; then
+			((updated += 1))
+		else
+			printf '[ERROR] Échec de mise à jour : %s\n' "$package" >&2
+		fi
+	done < <(state_owned_packages)
+	printf '%s outil(s) traité(s).\n' "$updated"
 }
 
 main() {
-    local command_name='' profile='' category='' arg
-    local -a positional=()
-    while (($# > 0)); do
-        arg="$1"
-        case "$arg" in
-            --help|-h) usage; return 0 ;;
-            --verbose) KALITOOLS_VERBOSE=true ;;
-            --quiet) KALITOOLS_QUIET=true ;;
-            --dry-run) KALITOOLS_DRY_RUN=true ;;
-            --profile) (($# >= 2)) || { printf '[ERROR] --profile attend un nom.\n' >&2; return "$EXIT_ARGUMENT"; }; profile="$2"; shift ;;
-            --category) (($# >= 2)) || { printf '[ERROR] --category attend un nom.\n' >&2; return "$EXIT_ARGUMENT"; }; category="$2"; shift ;;
-            --*) printf '[ERROR] Option inconnue : %s\n' "$arg" >&2; return "$EXIT_ARGUMENT" ;;
-            *)
-                if [[ -z "$command_name" ]]; then command_name="$arg"; else positional+=("$arg"); fi
-                ;;
-        esac
-        shift
-    done
-    init_runtime || return $?
-    case "$command_name" in
-        check) cmd_check ;;
-        list) cmd_list "$category" ;;
-        status) cmd_status ;;
-        verify) cmd_verify ;;
-        tui) cmd_tui ;;
-        install)
-            if [[ -n "$profile" ]]; then
-                with_mutating_lock install_profile "$profile"
-            elif ((${#positional[@]} > 0)); then
-                with_mutating_lock install_targets "${positional[@]}"
-            else
-                printf '[ERROR] Indiquez un outil ou --profile PROFILE.\n' >&2; return "$EXIT_ARGUMENT"
-            fi
-            ;;
-        update)
-            [[ -n "$profile" ]] && { printf '[ERROR] --profile n’est pas valide avec update.\n' >&2; return "$EXIT_ARGUMENT"; }
-            ((${#positional[@]} == 1)) || { printf '[ERROR] update attend exactement un outil.\n' >&2; return "$EXIT_ARGUMENT"; }
-            with_mutating_lock cmd_update_tool "${positional[0]}"
-            ;;
-        update-tools) with_mutating_lock cmd_update_tools ;;
-        remove)
-            ((${#positional[@]} == 1)) || { printf '[ERROR] remove attend exactement un outil.\n' >&2; return "$EXIT_ARGUMENT"; }
-            with_mutating_lock remove_tool "${positional[0]}"
-            ;;
-        '') usage; return "$EXIT_ARGUMENT" ;;
-        *) printf '[ERROR] Commande inconnue : %s\n' "$command_name" >&2; usage; return "$EXIT_ARGUMENT" ;;
-    esac
+	local command_name='' profile='' category='' arg
+	local -a positional=()
+	while (($# > 0)); do
+		arg="$1"
+		case "$arg" in
+		--help | -h)
+			usage
+			return 0
+			;;
+		--verbose) KALITOOLS_VERBOSE=true ;;
+		--quiet) KALITOOLS_QUIET=true ;;
+		--dry-run) KALITOOLS_DRY_RUN=true ;;
+		--profile)
+			(($# >= 2)) || {
+				printf '[ERROR] --profile attend un nom.\n' >&2
+				return "$EXIT_ARGUMENT"
+			}
+			profile="$2"
+			shift
+			;;
+		--category)
+			(($# >= 2)) || {
+				printf '[ERROR] --category attend un nom.\n' >&2
+				return "$EXIT_ARGUMENT"
+			}
+			category="$2"
+			shift
+			;;
+		--*)
+			printf '[ERROR] Option inconnue : %s\n' "$arg" >&2
+			return "$EXIT_ARGUMENT"
+			;;
+		*)
+			if [[ -z "$command_name" ]]; then command_name="$arg"; else positional+=("$arg"); fi
+			;;
+		esac
+		shift
+	done
+	init_runtime || return $?
+	case "$command_name" in
+	check) cmd_check ;;
+	list) cmd_list "$category" ;;
+	status) cmd_status ;;
+	verify) cmd_verify ;;
+	tui) cmd_tui ;;
+	install)
+		if [[ -n "$profile" ]]; then
+			with_mutating_lock install_profile "$profile"
+		elif ((${#positional[@]} > 0)); then
+			with_mutating_lock install_targets "${positional[@]}"
+		else
+			printf '[ERROR] Indiquez un outil ou --profile PROFILE.\n' >&2
+			return "$EXIT_ARGUMENT"
+		fi
+		;;
+	update)
+		[[ -n "$profile" ]] && {
+			printf '[ERROR] --profile n’est pas valide avec update.\n' >&2
+			return "$EXIT_ARGUMENT"
+		}
+		((${#positional[@]} == 1)) || {
+			printf '[ERROR] update attend exactement un outil.\n' >&2
+			return "$EXIT_ARGUMENT"
+		}
+		with_mutating_lock cmd_update_tool "${positional[0]}"
+		;;
+	update-tools) with_mutating_lock cmd_update_tools ;;
+	remove)
+		((${#positional[@]} == 1)) || {
+			printf '[ERROR] remove attend exactement un outil.\n' >&2
+			return "$EXIT_ARGUMENT"
+		}
+		with_mutating_lock remove_tool "${positional[0]}"
+		;;
+	'')
+		usage
+		return "$EXIT_ARGUMENT"
+		;;
+	*)
+		printf '[ERROR] Commande inconnue : %s\n' "$command_name" >&2
+		usage
+		return "$EXIT_ARGUMENT"
+		;;
+	esac
 }
 
 main "$@"

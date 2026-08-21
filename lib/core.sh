@@ -27,11 +27,11 @@ readonly EXIT_UNSUPPORTED=10
 log_msg() { :; }
 
 fatal() {
-    local code="$1"
-    shift
-    log_msg ERROR "$*"
-    printf '[ERROR] %s\n' "$*" >&2
-    exit "$code"
+	local code="$1"
+	shift
+	log_msg ERROR "$*"
+	printf '[ERROR] %s\n' "$*" >&2
+	exit "$code"
 }
 
 has_command() { command -v "$1" >/dev/null 2>&1; }
@@ -39,24 +39,24 @@ has_command() { command -v "$1" >/dev/null 2>&1; }
 is_root() { [[ "$(id -u)" -eq 0 ]]; }
 
 run_privileged() {
-    if is_root; then
-        "$@"
-    elif has_command sudo; then
-        sudo "$@"
-    else
-        return "$EXIT_PRIVILEGES"
-    fi
+	if is_root; then
+		"$@"
+	elif has_command sudo; then
+		sudo "$@"
+	else
+		return "$EXIT_PRIVILEGES"
+	fi
 }
 
 print_kv() {
-    printf '%-22s %s\n' "$1:" "$2"
+	printf '%-22s %s\n' "$1:" "$2"
 }
 
 trim() {
-    local value="$1"
-    value="${value##+([[:space:]])}"
-    value="${value%%+([[:space:]])}"
-    printf '%s' "$value"
+	local value="$1"
+	value="${value##+([[:space:]])}"
+	value="${value%%+([[:space:]])}"
+	printf '%s' "$value"
 }
 
 # Bash extglob est activé pour trim().
