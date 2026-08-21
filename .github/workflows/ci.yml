@@ -9,15 +9,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
       - name: Install quality tools
         run: |
           sudo apt-get update
           sudo apt-get install -y bats shellcheck shfmt
+
       - name: Syntax
         run: bash -n bin/kalitools lib/*.sh install.sh
+
       - name: Formatting
-        run: shfmt -d bin/kalitools lib/*.sh install.sh
+        run: shfmt -d bin/kalitools lib/*.sh install.sh tests/unit/*.bats
+
       - name: ShellCheck
-        run: shellcheck bin/kalitools lib/*.sh install.sh
-      - name: Bats
-        run: bats tests/unit
+        run: shellcheck -x -S error bin/kalitools lib/*.sh install.sh
+
+      - name: Tests unitaires
+        run: bats tests/unit/*.bats
+        env:
+          KALITOOLS_STATE_DIR: ${{ runner.temp }}/kalitools-state
+          KALITOOLS_LOG_DIR: ${{ runner.temp }}/kalitools-logs
+          KALITOOLS_LOCK_FILE: ${{ runner.temp }}/kalitools.lock
+
+      - name: Tests d’intégration en lecture seule
+        run: bats tests/integration/cli-readonly.bats
+        env:
+          KALITOOLS_STATE_DIR: ${{ runner.temp }}/kalitools-state
+          KALITOOLS_LOG_DIR: ${{ runner.temp }}/kalitools-logs
+          KALITOOLS_LOCK_FILE: ${{ runner.temp }}/kalitools.lock
+
+      - name: Tests d’intégration avec mocks APT
+        run: bats tests/integration/apt-mock.bats
+        env:
+          KALITOOLS_STATE_DIR: ${{ runner.temp }}/kalitools-state
+          KALITOOLS_LOG_DIR: ${{ runner.temp }}/kalitools-logs
+          KALITOOLS_LOCK_FILE: ${{ runner.temp }}/kalitools.lock

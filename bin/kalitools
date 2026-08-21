@@ -28,6 +28,8 @@ source "$ROOT_DIR/lib/security.sh"
 source "$ROOT_DIR/lib/installer.sh"
 # shellcheck source=../lib/rollback.sh
 source "$ROOT_DIR/lib/rollback.sh"
+# shellcheck source=../lib/tui.sh
+source "$ROOT_DIR/lib/tui.sh"
 
 usage() {
     cat <<'EOF'
@@ -44,6 +46,7 @@ Usage:
   kalitools update TOOL
   kalitools update-tools
   kalitools remove TOOL [--dry-run]
+  kalitools tui
 
 Options globales:
   --verbose       Afficher les détails techniques
@@ -186,6 +189,7 @@ main() {
         list) cmd_list "$category" ;;
         status) cmd_status ;;
         verify) cmd_verify ;;
+        tui) cmd_tui ;;
         install)
             if [[ -n "$profile" ]]; then
                 with_mutating_lock install_profile "$profile"

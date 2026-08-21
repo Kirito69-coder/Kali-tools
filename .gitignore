@@ -1,7 +1,19 @@
-# Exclude archives and backup directory
-archive/
+# Fichiers de logs et états de runtime temporaires
+*.log
+logs/
+.runtime/
 
-# Temporary and OS-specific files
+# Fichiers d'états temporaires de test
+.pytest_cache/
+.coverage
+bats-results.tap
+
+# Archives et fichiers personnels
+archive/
+*.zip
+*.tar.gz
+
+# Fichiers OS et éditeurs
 .DS_Store
 Thumbs.db
 *~
