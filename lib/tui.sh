@@ -16,7 +16,7 @@ cmd_tui() {
 	while true; do
 		clear
 		printf '==================================================\n'
-		printf '         KaliTools Cross-Distro TUI V1            \n'
+		printf '         KaliTools Cross-Distro TUI V1.1          \n'
 		printf '==================================================\n'
 		printf '1. Vérifier le système (check)\n'
 		printf '2. Consulter le catalogue des outils (list)\n'
@@ -67,6 +67,7 @@ cmd_tui() {
 					local selected_id="${tool_ids[$((selection - 1))]}"
 					printf '\nInstallation de %s...\n' "$selected_id"
 					with_mutating_lock install_targets "$selected_id"
+					_tui_post_operation
 				fi
 			fi
 			printf '\nAppuyez sur Entrée pour revenir au menu...'
@@ -93,6 +94,7 @@ cmd_tui() {
 					local selected_profile="${profiles[$((selection - 1))]}"
 					printf '\nInstallation du profil %s...\n' "$selected_profile"
 					with_mutating_lock install_profile "$selected_profile"
+					_tui_post_operation
 				fi
 			fi
 			printf '\nAppuyez sur Entrée pour revenir au menu...'
@@ -114,6 +116,7 @@ cmd_tui() {
 			clear
 			printf 'Mise à jour des outils possédés par KaliTools...\n'
 			with_mutating_lock cmd_update_tools
+			_tui_post_operation
 			printf '\nAppuyez sur Entrée pour revenir au menu...'
 			read -r _
 			;;
@@ -140,6 +143,7 @@ cmd_tui() {
 					local selected_id="${installed_tools[$((selection - 1))]}"
 					printf '\nSuppression de %s...\n' "$selected_id"
 					with_mutating_lock remove_tool "$selected_id"
+					_tui_post_operation
 				fi
 			fi
 			printf '\nAppuyez sur Entrée pour revenir au menu...'
@@ -155,4 +159,14 @@ cmd_tui() {
 			;;
 		esac
 	done
+}
+
+_tui_post_operation() {
+	if [[ -n "${REPORT_DIR:-}" ]] && [[ -d "$REPORT_DIR" ]]; then
+		local latest_report
+		latest_report="$(ls -t "$REPORT_DIR"/*.log 2>/dev/null | head -n 1)"
+		if [[ -n "$latest_report" ]]; then
+			printf '\nUn rapport détailié est disponible : %s\n' "$latest_report"
+		fi
+	fi
 }

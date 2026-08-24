@@ -28,13 +28,17 @@ source "$ROOT_DIR/lib/security.sh"
 source "$ROOT_DIR/lib/installer.sh"
 # shellcheck source=../lib/rollback.sh
 source "$ROOT_DIR/lib/rollback.sh"
+# shellcheck source=../lib/progress.sh
+source "$ROOT_DIR/lib/progress.sh"
+# shellcheck source=../lib/report.sh
+source "$ROOT_DIR/lib/report.sh"
 # shellcheck source=../lib/tui.sh
 source "$ROOT_DIR/lib/tui.sh"
 
 usage() {
 	cat <<'EOF'
-KaliTools Cross-Distro 1.0.0
-Orchestrateur sûr d’outils de cybersécurité via les paquets natifs Debian/Ubuntu/Mint.
+KaliTools Cross-Distro 1.1.0
+Orchestrateur sûr d'outils de cybersécurité via les paquets natifs Debian/Ubuntu/Mint.
 
 Usage:
   kalitools check
@@ -52,6 +56,8 @@ Options globales:
   --verbose       Afficher les détails techniques
   --quiet         Réduire la sortie interactive
   --dry-run       Simuler sans modifier le système
+  --no-progress   Désactiver l'affichage de progression
+  --report FILE   Écrire une copie du rapport à l'emplacement demandé
   --help          Afficher cette aide
 
 Profils V1: essential, network, web, forensics, reverse
@@ -171,7 +177,7 @@ cmd_update_tools() {
 }
 
 main() {
-	local command_name='' profile='' category='' arg
+	local command_name='' profile='' category='' report_file='' arg
 	local -a positional=()
 	while (($# > 0)); do
 		arg="$1"
@@ -183,6 +189,15 @@ main() {
 		--verbose) KALITOOLS_VERBOSE=true ;;
 		--quiet) KALITOOLS_QUIET=true ;;
 		--dry-run) KALITOOLS_DRY_RUN=true ;;
+		--no-progress) progress_disable ;;
+		--report)
+			(($# >= 2)) || {
+				printf '[ERROR] --report attend un chemin de fichier.\n' >&2
+				return "$EXIT_ARGUMENT"
+			}
+			report_file="$2"
+			shift
+			;;
 		--profile)
 			(($# >= 2)) || {
 				printf '[ERROR] --profile attend un nom.\n' >&2

@@ -114,7 +114,26 @@ perform_install() {
 	fi
 	if [[ "$KALITOOLS_DRY_RUN" == true ]]; then
 		show_plan
-		printf '\nSimulation APT :\n'
+		progress_event operation_start "${#RESOLVED_IDS[@]}"
+		for record in "${RESOLVED_RECORDS[@]}"; do
+			tool_id="$(registry_field "$record" 1)"
+			progress_event tool_skip "$tool_id"
+		done
+		progress_event operation_finish
+		report_init "simulation" "${RESOLVED_IDS[*]}"
+		for record in "${RESOLVED_RECORDS[@]}"; do
+			tool_id="$(registry_field "$record" 1)"
+			package="$(registry_field "$record" 5)"
+			if apt_is_installed "$package"; then
+				report_record "already_present" "$tool_id"
+			else
+				report_record "skipped" "$tool_id"
+			fi
+		done
+		for tool_id in "${INSTALL_FAILURES[@]}"; do
+			report_record "unavailable" "$tool_id"
+		done
+		report_render_dryrun
 		apt_simulate_install "${RESOLVED_PACKAGES[@]}" || return "$EXIT_GENERAL"
 		printf '\nAucune modification effectuée (dry-run).\n'
 		return 0
@@ -148,15 +167,24 @@ perform_install() {
 		package="$(registry_field "$record" 5)"
 		if apt_is_installed "$package"; then
 			install_one_state "$record"
-			printf '[OK] %s installé/vérifié (%s).\n' "$tool_id" "$(apt_package_version "$package")"
+			if [[ "${PREEXISTING_PACKAGES[$package]:-false}" == true ]]; then
+				progress_event tool_skip "$tool_id"
+				report_record "already_present" "$tool_id"
+			else
+				progress_event tool_success "$tool_id"
+				report_record "success" "$tool_id"
+			fi
 			((installed_count += 1))
 		else
 			INSTALL_FAILURES+=("$tool_id")
+			progress_event tool_failure "$tool_id"
+			report_record "failed" "$tool_id"
 			printf '[ERROR] Vérification échouée : %s.\n' "$tool_id" >&2
 		fi
 	done
+	progress_event operation_finish
 	log_operation install success "${installed_count}/${#RESOLVED_IDS[@]}"
-	printf '\nRapport : %s/%s installés, %s indisponibles.\n' "$installed_count" "${#RESOLVED_IDS[@]}" "${#INSTALL_FAILURES[@]}"
+	report_render
 	if ((${#INSTALL_FAILURES[@]} > 0)); then return "$EXIT_PARTIAL"; fi
 	return 0
 }
