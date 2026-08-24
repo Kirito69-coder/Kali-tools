@@ -5,7 +5,7 @@ security_scan_sources() {
 	local found_kali=false
 	while IFS= read -r source_file; do
 		[[ -f "$source_file" ]] || continue
-		if grep -Eiq '(^|[[:space:]/])kali\.org([/:[:space:]]|$)' "$source_file" 2>/dev/null; then
+		if grep -Eiq 'kali\.org' "$source_file" 2>/dev/null; then
 			printf '[SECURITY] Dépôt Kali détecté dans %s. KaliTools ne l’ajoute ni ne le modifie.\n' "$source_file" >&2
 			found_kali=true
 		fi
@@ -17,7 +17,7 @@ security_check_install() {
 	local source_file
 	while IFS= read -r source_file; do
 		[[ -f "$source_file" ]] || continue
-		if grep -Eiq '(^|[[:space:]/])kali\.org([/:[:space:]]|$)' "$source_file" 2>/dev/null; then
+		if grep -Eiq 'kali\.org' "$source_file" 2>/dev/null; then
 			printf '[SECURITY ERROR] Un dépôt Kali est configuré : %s\n' "$source_file" >&2
 			printf 'Retirez-le manuellement avant d’utiliser KaliTools afin d’éviter un système hybride.\n' >&2
 			return "$EXIT_SECURITY"
