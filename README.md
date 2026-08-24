@@ -47,6 +47,9 @@ Le script d'installation racine `./install.sh` sert de relais vers l'orchestrate
 | `./install.sh verify` | Vérifie la cohérence entre l'état local et la présence des paquets. |
 | `./install.sh install <outil>` | Installe un outil via APT natif. |
 | `./install.sh install --profile <profil>` | Installe un groupe d'outils prédéfinis. |
+| `./install.sh install --dry-run <outil>` | Simule l'installation sans modification. |
+| `./install.sh install --no-progress <outil>` | Installe sans barre de progression. |
+| `./install.sh install --report <fichier> <outil>` | Enregistre le rapport dans un fichier. |
 | `./install.sh remove <outil>` | Supprime de façon prudente un outil possédé par KaliTools. |
 | `./install.sh tui` | Lance l'interface graphique terminal interactive. |
 
@@ -55,7 +58,7 @@ Le script d'installation racine `./install.sh` sert de relais vers l'orchestrate
 ## Structure du projet
 
 * **`bin/`** : L'exécutable orchestrateur principal (`kalitools`).
-* **`lib/`** : Logiciel sous-jacent découpé en modules Bash spécialisés (`state`, `security`, `lock`, `tui`, etc.).
+* **`lib/`** : Logiciel sous-jacent découpé en modules Bash spécialisés (`state`, `security`, `lock`, `tui`, `progress`, `report`, etc.).
 * **`config/`** : Définition des profils et outils supportés.
 * **`docs/`** : Documentation technique détaillée (architecture, sécurité, cycle de vie, développement, etc.).
 * **`tests/`** : Suite de tests Bats (unitaires et intégration).
