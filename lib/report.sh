@@ -18,17 +18,16 @@ report_init() {
 	REPORT_TARGET="$target"
 	REPORT_START_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 	declare -gA REPORT_ITEMS=()
-	REPORT_COUNTS="success:0 already_present:0 unavailable:0 failed:0 skipped:0"
+	REPORT_COUNTS=$'success:0\nalready_present:0\nunavailable:0\nfailed:0\nskipped:0'
 }
 
 report_record() {
 	local status="$1" tool_id="$2" detail="${3:-}"
 	REPORT_ITEMS["$tool_id"]="$status"
-	local current
-	current="$(printf '%s\n' "$REPORT_COUNTS" | grep -o "${status}:[0-9]*" | cut -d: -f2)"
-	local count=$((current + 1))
-	REPORT_COUNTS="$(printf '%s\n' "$REPORT_COUNTS" | sed "s/${status}:[0-9]*/:${count}/")"
-	REPORT_COUNTS="$(printf '%s\n' "$REPORT_COUNTS" | sed 's/^:/\'$status':/')"
+	local current count
+	current="$(report_get_count "$status")"
+	count=$((current + 1))
+	REPORT_COUNTS="$(printf '%s' "$REPORT_COUNTS" | sed "s/^${status}:[0-9]*$/${status}:${count}/")"
 }
 
 report_get_count() {
@@ -121,6 +120,6 @@ report_render_dryrun() {
 	printf '%-18s : %s\n' "Déjà présents" "${count_already:-0}"
 	printf '%-18s : %s\n' "Simulés" "${count_skipped:-0}"
 	printf '\n'
-	printf '%-18s : %s\n' "État" "simulation (aucune modification)"
+	printf '%-18s : %s\n' "État" "Simulation (aucune modification)"
 	printf '\n'
 }
