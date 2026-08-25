@@ -7,6 +7,7 @@ Ce document décrit comment étendre l'outil, valider les modifications et exéc
 * **`bin/kalitools`** : Point d'entrée de la CLI. Gère l'analyse d'arguments, l'initialisation de l'environnement, le routage des commandes et les appels aux modules.
 * **`lib/`** : Contient tous les modules réutilisables (logique métier). Aucun module de cette bibliothèque ne doit effectuer d'impression directe ou de blocage interactif s'il peut être appelé dans un autre contexte, sauf les fonctions explicitement prévues pour cela.
 * **`config/`** : Fichiers de catalogue (`tools.conf`) et de profils (`profiles.conf`).
+* **`tests/`** : Suite de tests Bats, divisée en tests unitaires (`unit/`) et tests d'intégration (`integration/`).
 
 ---
 
@@ -23,11 +24,11 @@ bash -n bin/kalitools lib/*.sh install.sh
 ### 2. Formatage du code
 Vérifie la conformité stylistique (nécessite `shfmt`) :
 ```bash
-shfmt -d bin/kalitools lib/*.sh install.sh tests/unit/*.bats
+shfmt -d bin/kalitools lib/*.sh install.sh tests/unit/*.bats tests/integration/*.bats
 ```
 Pour appliquer automatiquement le formatage :
 ```bash
-shfmt -w bin/kalitools lib/*.sh install.sh tests/unit/*.bats
+shfmt -w bin/kalitools lib/*.sh install.sh tests/unit/*.bats tests/integration/*.bats
 ```
 
 ### 3. Analyse statique (ShellCheck)
@@ -45,6 +46,16 @@ bats tests/unit/*.bats
 Pour lancer les tests d'intégration :
 ```bash
 bats tests/integration/*.bats
+```
+
+### Pipeline CI complet (une seule commande)
+Exécutez toutes les étapes de la CI localement dans l'ordre :
+```bash
+bash -n bin/kalitools lib/*.sh install.sh \
+  && shfmt -d bin/kalitools lib/*.sh install.sh tests/unit/*.bats tests/integration/*.bats \
+  && shellcheck -x -S error bin/kalitools lib/*.sh install.sh \
+  && bats tests/unit/*.bats \
+  && bats tests/integration/*.bats
 ```
 
 ---

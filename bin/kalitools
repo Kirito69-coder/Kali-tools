@@ -37,7 +37,7 @@ source "$ROOT_DIR/lib/tui.sh"
 
 usage() {
 	cat <<'EOF'
-KaliTools Cross-Distro 1.1.0
+KaliTools Cross-Distro 1.1.1
 Orchestrateur sûr d'outils de cybersécurité via les paquets natifs Debian/Ubuntu/Mint.
 
 Usage:
@@ -177,7 +177,7 @@ cmd_update_tools() {
 }
 
 main() {
-	local command_name='' profile='' category='' report_file='' arg
+	local command_name='' profile='' category='' arg
 	local -a positional=()
 	while (($# > 0)); do
 		arg="$1"
@@ -195,7 +195,7 @@ main() {
 				printf '[ERROR] --report attend un chemin de fichier.\n' >&2
 				return "$EXIT_ARGUMENT"
 			}
-			report_file="$2"
+			REPORT_FILE="$2"
 			shift
 			;;
 		--profile)

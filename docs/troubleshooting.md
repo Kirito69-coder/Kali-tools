@@ -76,3 +76,26 @@ Conformément à sa politique de sécurité, KaliTools refuse toute action mutan
    # Pour réinstaller proprement l'outil :
    ./bin/kalitools install nmap
   ```
+
+---
+
+## 5. Rapports d'opération V1.1
+
+**Symptôme :** Vous souhaitez consulter un rapport précédent ou comprendre où KaliTools écrit ses rapports.
+
+### Emplacements des rapports
+* **Rapports automatiques :** `KaliTools` écrit un rapport détaillé dans `/var/lib/kalitools/reports/` (ou le répertoire défini par `KALITOOLS_REPORT_DIR`) après chaque installation réelle.
+* **Nom de fichier :** `<timestamp-UTC>-<opération>.log` (ex. `2026-08-24T10:53:36Z-install.log`).
+* **Mode simulation (dry-run) :** Le rapport de simulation s'affiche dans la sortie standard mais n'est pas écrit sur disque par défaut.
+
+### Exporter un rapport vers un emplacement choisi
+Utilisez l'option `--report` pour copier le rapport dans un fichier spécifique :
+```bash
+./bin/kalitools --report /chemin/vers/rapport.log install nmap
+```
+
+### Options de diagnostic
+* `./bin/kalitools check` — Affiche l'état du système, les sources APT et la politique de sécurité.
+* `./bin/kalitools status` — Liste les outils suivis avec leur version, source et propriétaire.
+* `./bin/kalitools verify` — Vérifie la cohérence entre l'état interne et les paquets réellement installés.
+* `./bin/kalitools --dry-run install <outil>` — Simule l'installation sans rien modifier ; le rapport de simulation résume les actions qui seraient effectuées.

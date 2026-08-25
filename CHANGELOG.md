@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- Correction du parsing des compteurs de rapport (séparateur newline au lieu d'espace)
+- Câblage complet de l'option `--report FILE` (écriture du rapport dans le chemin demandé)
+- Documentation : clarification de la TUI comme interface terminal (non graphique)
+- Documentation : ajout des emplacements des rapports V1.1 et des options de diagnostic dans le guide de dépannage
+- Documentation : ajout des commandes CI locales complètes dans le guide de développement
+
 ## 1.1.0
 
 - Barre de progression CLI et TUI avec support TTY et sortie ligne par ligne

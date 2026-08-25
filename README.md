@@ -9,7 +9,7 @@ Il utilise exclusivement les **paquets natifs** déjà fournis par les dépôts 
 ## Fonctionnalités clés
 
 * **Sûr et respectueux :** Aucun ajout de dépôt externe (comme `kali-rolling`), préservation complète de vos verrous et configurations APT/dpkg.
-* **Double interface :** Interface CLI classique et interface TUI interactive (via la commande `tui`).
+* **Double interface :** Interface CLI classique et interface TUI interactive en terminal (via la commande `tui`).
 * **Suivi de l'ownership :** Distingue les paquets installés par KaliTools (`kalitools`) des paquets déjà présents sur le système hôte (`system`) afin de ne jamais supprimer de dépendances ou de paquets vitaux lors d'une désinstallation.
 * **Mode Dry-run :** Permet de simuler toutes les installations et suppressions via le moteur d'APT sans altérer l'hôte.
 
@@ -51,7 +51,7 @@ Le script d'installation racine `./install.sh` sert de relais vers l'orchestrate
 | `./install.sh install --no-progress <outil>` | Installe sans barre de progression. |
 | `./install.sh install --report <fichier> <outil>` | Enregistre le rapport dans un fichier. |
 | `./install.sh remove <outil>` | Supprime de façon prudente un outil possédé par KaliTools. |
-| `./install.sh tui` | Lance l'interface graphique terminal interactive. |
+| `./install.sh tui` | Lance l'interface terminal interactive (TUI). |
 
 ---
 

@@ -87,6 +87,12 @@ report_render() {
 			printf '%-18s : %s\n' "Rapport détaillé" "$report_file_path"
 		fi
 	fi
+	if [[ -n "${REPORT_FILE:-}" ]]; then
+		_report_write_detail "$REPORT_FILE"
+		if [[ -f "$REPORT_FILE" ]]; then
+			printf '%-18s : %s\n' "Rapport exporté" "$REPORT_FILE"
+		fi
+	fi
 	printf '\n'
 }
 
@@ -121,5 +127,17 @@ report_render_dryrun() {
 	printf '%-18s : %s\n' "Simulés" "${count_skipped:-0}"
 	printf '\n'
 	printf '%-18s : %s\n' "État" "Simulation (aucune modification)"
+	if [[ -n "${REPORT_FILE:-}" ]]; then
+		{
+			printf 'KaliTools — Rapport de simulation\n'
+			printf 'Opération: %s | Cible: %s\n' "$REPORT_OPERATION" "$REPORT_TARGET"
+			printf 'À installer: %s | Déjà présents: %s | Simulés: %s\n' \
+				"${count_success:-0}" "${count_already:-0}" "${count_skipped:-0}"
+			printf 'État: Simulation (aucune modification)\n'
+		} >"$REPORT_FILE" 2>/dev/null || true
+		if [[ -f "$REPORT_FILE" ]]; then
+			printf '%-18s : %s\n' "Rapport exporté" "$REPORT_FILE"
+		fi
+	fi
 	printf '\n'
 }
